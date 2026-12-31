@@ -14,7 +14,6 @@ t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '2400172577475298');
-fbq('track', 'PageView');
 </script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -53,11 +52,17 @@ Join on Telegram</a>
 var PIXEL_ID='2400172577475298';
 var TOKEN='EAAjZAGbAZCICsBTfGLswYX8ETjs1wyEOGXt0UZBzGMjPcHouA9KP9ETAqFwv7MgLGsHRAFMybIHj956MEaLxmjur22XfUCF5dB6bKZChewP0SwyvbzvQSINqZCyZBVmIxXUe6NH9GlFDqMtR5EDrJJpFnCY5GSJsdGloB9iaTHds2shfJGiIJvhPEe9oAsXwZDZD';
 function getCookie(n){var m=document.cookie.match(new RegExp('(^| )'+n+'=([^;]+)'));return m?m[2]:''}
+function sendServer(eventName,eventId){
+ var data={data:[{event_name:eventName,event_time:Math.floor(Date.now()/1000),event_id:eventId,action_source:'website',event_source_url:location.href,user_data:{client_user_agent:navigator.userAgent,fbp:getCookie('_fbp'),fbc:getCookie('_fbc')}}]};
+ fetch('https://graph.facebook.com/v21.0/'+PIXEL_ID+'/events?access_token='+TOKEN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true});
+}
+var pvId='pv_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);
+fbq('track','PageView',{},{eventID:pvId});
+setTimeout(function(){sendServer('PageView',pvId)},800);
 document.getElementById('joinBtn').addEventListener('click',function(){
  var eventId='lead_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);
  fbq('track','Lead',{},{eventID:eventId});
- var data={data:[{event_name:'Lead',event_time:Math.floor(Date.now()/1000),event_id:eventId,action_source:'website',event_source_url:location.href,user_data:{client_user_agent:navigator.userAgent,fbp:getCookie('_fbp'),fbc:getCookie('_fbc')}}]};
- fetch('https://graph.facebook.com/v21.0/'+PIXEL_ID+'/events?access_token='+TOKEN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true});
+ sendServer('Lead',eventId);
 });
 </script>
 </body>
